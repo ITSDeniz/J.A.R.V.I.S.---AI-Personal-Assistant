@@ -181,14 +181,6 @@ def control_spotify(action: str):
         if StarkAudioPlayer.is_playing() or StarkAudioPlayer.is_paused():
             state = StarkAudioPlayer.toggle_play_pause()
             return {"status": "ok", "action": "toggle", "media": "local", "state": state}
-        # Fallback system afplay check
-        res_pause = subprocess.run(["killall", "-STOP", "afplay"], capture_output=True)
-        if res_pause.returncode == 0:
-            StarkAudioPlayer._is_paused = True
-            return {"status": "ok", "action": "toggle", "media": "local", "state": "paused"}
-        elif StarkAudioPlayer.is_paused():
-            StarkAudioPlayer.resume_local_file()
-            return {"status": "ok", "action": "toggle", "media": "local", "state": "playing"}
         SpotifyController.toggle_play()
     elif action == "pause":
         StarkAudioPlayer.pause_local_file()
