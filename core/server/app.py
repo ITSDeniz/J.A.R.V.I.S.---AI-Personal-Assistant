@@ -112,7 +112,7 @@ async def start_telemetry_heartbeat():
 
     async def heartbeat():
         while True:
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(3.0)
             if active_connections:
                 try:
                     telem = await get_telemetry()

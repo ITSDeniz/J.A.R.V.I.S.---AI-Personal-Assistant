@@ -54,7 +54,6 @@ body.sci-fi-theme {
   align-items: center;
   border-bottom: 1px solid var(--border-cyan);
   padding-bottom: 12px;
-  backdrop-filter: blur(8px);
 }
 
 .hud-title-zone {
@@ -191,7 +190,6 @@ body.sci-fi-theme {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  backdrop-filter: blur(12px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   position: relative;
 }
@@ -444,6 +442,7 @@ body.sci-fi-theme {
   border-radius: 50%;
   animation: spinClockwise 28s linear infinite;
   box-shadow: 0 0 25px rgba(0, 242, 254, 0.15);
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -456,6 +455,7 @@ body.sci-fi-theme {
   border-right-color: rgba(0, 242, 254, 0.7);
   border-radius: 50%;
   animation: spinCounterClockwise 16s linear infinite;
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -463,14 +463,15 @@ body.sci-fi-theme {
 .stark-triangular-reactor {
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 0 16px rgba(0, 242, 254, 0.6)) drop-shadow(0 0 35px rgba(0, 242, 254, 0.3));
+  filter: drop-shadow(0 0 18px rgba(0, 242, 254, 0.55));
   animation: reactorTriBreathing 3s infinite ease-in-out;
-  transition: filter 0.3s ease, transform 0.3s ease;
+  transition: transform 0.3s ease;
+  will-change: transform, opacity;
   user-select: none;
 }
 
 .arc-reactor-wrapper:hover .stark-triangular-reactor {
-  filter: drop-shadow(0 0 25px rgba(0, 242, 254, 0.95)) drop-shadow(0 0 50px rgba(0, 242, 254, 0.5));
+  filter: drop-shadow(0 0 24px rgba(0, 242, 254, 0.85));
 }
 
 /* Pulsing triangular photon core */
@@ -516,11 +517,11 @@ body.sci-fi-theme {
 @keyframes reactorTriBreathing {
   0%, 100% {
     transform: scale(1);
-    filter: drop-shadow(0 0 16px rgba(0, 242, 254, 0.6)) drop-shadow(0 0 35px rgba(0, 242, 254, 0.3));
+    opacity: 0.92;
   }
   50% {
     transform: scale(1.02);
-    filter: drop-shadow(0 0 24px rgba(0, 242, 254, 0.85)) drop-shadow(0 0 50px rgba(0, 242, 254, 0.45));
+    opacity: 1;
   }
 }
 
@@ -714,10 +715,10 @@ body.sci-fi-theme {
 @keyframes pulseCore {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 0 35px #00f2fe, inset 0 0 15px #fff;
+    opacity: 0.8;
   }
   50% {
-    transform: scale(1.08);
-    box-shadow: 0 0 55px #00f2fe, inset 0 0 25px #fff;
+    transform: scale(1.12);
+    opacity: 1;
   }
 }

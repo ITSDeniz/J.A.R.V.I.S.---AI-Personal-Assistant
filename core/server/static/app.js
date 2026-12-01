@@ -179,13 +179,15 @@ function updateTelemetryUI(data) {
   }
 }
 
-// 4. Periodic Telemetry Heartbeat (Updates song and battery in real time)
+// 4. Periodic Telemetry Fallback (Only polls when WebSocket is disconnected and tab is visible)
 setInterval(() => {
+  if (document.hidden) return;
+  if (ws && ws.readyState === WebSocket.OPEN) return;
   fetch('/api/telemetry')
     .then(res => res.json())
     .then(data => updateTelemetryUI(data))
     .catch(() => {});
-}, 2000);
+}, 3000);
 
 function appendTranscript(userText, jarvisText) {
   const now = new Date().toLocaleTimeString();
@@ -324,22 +326,35 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// 8. Animated Waveform Canvas
+// 8. Animated Waveform Canvas (FPS-throttled & visibility-aware to keep CPU/GPU cool)
 let wavePhase = 0;
-function drawWaveform() {
-  requestAnimationFrame(drawWaveform);
+let lastFrameTime = 0;
+let waveformRafId = null;
+
+function drawWaveform(timestamp = 0) {
+  if (document.hidden) {
+    waveformRafId = null;
+    return;
+  }
+
+  waveformRafId = requestAnimationFrame(drawWaveform);
+
+  // 30fps when active, 15fps when idle (instead of 60-120fps)
+  const frameInterval = (isSpeaking || isListening) ? 33 : 66;
+  if (timestamp - lastFrameTime < frameInterval) return;
+  lastFrameTime = timestamp;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const width = canvas.width;
   const height = canvas.height;
   const centerY = height / 2;
 
-  // Wave 1: Cyan primary sine
+  // Wave 1: Cyan primary sine (step by 4px for 4x lower CPU cost)
   ctx.beginPath();
   ctx.lineWidth = isSpeaking ? 3 : 1.5;
   ctx.strokeStyle = isSpeaking ? '#00f2fe' : 'rgba(0, 242, 254, 0.4)';
 
-  for (let x = 0; x < width; x++) {
+  for (let x = 0; x <= width; x += 4) {
     const freq = isSpeaking ? 0.04 : 0.02;
     const amp = isSpeaking ? 28 : 8;
     const y = centerY + Math.sin(x * freq + wavePhase) * amp * Math.sin(x / width * Math.PI);
@@ -353,7 +368,7 @@ function drawWaveform() {
   ctx.lineWidth = 1;
   ctx.strokeStyle = isSpeaking ? 'rgba(246, 211, 101, 0.7)' : 'rgba(0, 242, 254, 0.2)';
 
-  for (let x = 0; x < width; x++) {
+  for (let x = 0; x <= width; x += 4) {
     const freq = isSpeaking ? 0.06 : 0.03;
     const amp = isSpeaking ? 16 : 4;
     const y = centerY + Math.cos(x * freq - wavePhase * 1.5) * amp * Math.sin(x / width * Math.PI);
@@ -362,8 +377,15 @@ function drawWaveform() {
   }
   ctx.stroke();
 
-  wavePhase += isSpeaking ? 0.12 : 0.04;
+  wavePhase += isSpeaking ? 0.22 : 0.08;
 }
 
-drawWaveform();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && waveformRafId === null) {
+    lastFrameTime = 0;
+    waveformRafId = requestAnimationFrame(drawWaveform);
+  }
+});
+
+waveformRafId = requestAnimationFrame(drawWaveform);
 connectWebSocket();
